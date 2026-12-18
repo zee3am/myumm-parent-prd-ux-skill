@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 function render_page_start(string $title, bool $isWireframePage = false): void
 {
+    if (!$isWireframePage) {
+        csrf_token();
+    }
     $safeTitle = e($title);
     $bodyClass = $isWireframePage ? 'wireframe-body' : '';
     echo <<<HTML

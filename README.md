@@ -1,6 +1,6 @@
 # myUMM Parent — Prototype Keuangan (Repo B: PRD + UX Skill)
 
-- **Link Website:** [isi link website]
+- **Link Website:** https://myumm-parent-prd-ux-skill-85t4.vercel.app/ (Wireframe 7 layar: https://myumm-parent-prd-ux-skill-85t4.vercel.app/wireframe.php)
 - **Status:** Prototype tugas kuliah Rekayasa Interaksi (bukan aplikasi resmi kampus). Seluruh data mahasiswa, nominal tagihan, dan nomor referensi adalah **data contoh (dummy)**.
 
 ---
