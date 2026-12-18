@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
-$billId = (int) ($_SESSION['selected_bill_id'] ?? 0);
+$billId = (int) get_state('selected_bill_id', 0);
 if ($billId <= 0) {
     redirect_to('pilih.php');
 }
@@ -25,23 +25,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($mode === 'error') {
         $stmtPay = $pdo->prepare(
-            'INSERT INTO payments (bill_id, status, ref_code) VALUES (:bill_id, "gagal", :ref_code)'
+            "INSERT INTO payments (bill_id, status, ref_code) VALUES (:bill_id, 'gagal', :ref_code)"
         );
         $stmtPay->execute(['bill_id' => $bill['id'], 'ref_code' => $refCode]);
-        $_SESSION['last_error_bill_id'] = (int) $bill['id'];
+        set_state('last_error_bill_id', (int) $bill['id']);
         redirect_to('error.php');
     }
 
     $pdo->beginTransaction();
     try {
-        $stmtUpd = $pdo->prepare('UPDATE bills SET status = "lunas" WHERE id = :id');
+        $stmtUpd = $pdo->prepare("UPDATE bills SET status = 'lunas' WHERE id = :id");
         $stmtUpd->execute(['id' => $bill['id']]);
 
-        $stmtPay = $pdo->prepare(
-            'INSERT INTO payments (bill_id, status, ref_code) VALUES (:bill_id, "sukses", :ref_code)'
-        );
-        $stmtPay->execute(['bill_id' => $bill['id'], 'ref_code' => $refCode]);
-        $paymentId = (int) $pdo->lastInsertId();
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'pgsql') {
+            $stmtPay = $pdo->prepare(
+                "INSERT INTO payments (bill_id, status, ref_code) VALUES (:bill_id, 'sukses', :ref_code) RETURNING id"
+            );
+            $stmtPay->execute(['bill_id' => $bill['id'], 'ref_code' => $refCode]);
+            $paymentId = (int) $stmtPay->fetchColumn();
+        } else {
+            $stmtPay = $pdo->prepare(
+                "INSERT INTO payments (bill_id, status, ref_code) VALUES (:bill_id, 'sukses', :ref_code)"
+            );
+            $stmtPay->execute(['bill_id' => $bill['id'], 'ref_code' => $refCode]);
+            $paymentId = (int) $pdo->lastInsertId();
+        }
 
         $pesan = sprintf(
             'Pembayaran %s (%s) sebesar %s berhasil dan berstatus Lunas.',
@@ -55,11 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmtNotif->execute(['bill_id' => $bill['id'], 'pesan' => $pesan]);
 
         $pdo->commit();
-        $_SESSION['last_payment_id'] = $paymentId;
+        set_state('last_payment_id', $paymentId);
         redirect_to('berhasil.php');
     } catch (Throwable $e) {
         $pdo->rollBack();
-        $_SESSION['last_error_bill_id'] = (int) $bill['id'];
+        set_state('last_error_bill_id', (int) $bill['id']);
         redirect_to('error.php');
     }
 }

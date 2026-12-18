@@ -14,10 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect_to('pilih.php');
     }
 
-    $stmt = $pdo->prepare('SELECT id FROM bills WHERE id = :id AND student_id = 1 AND status = "belum_dibayar" LIMIT 1');
+    $stmt = $pdo->prepare("SELECT id FROM bills WHERE id = :id AND student_id = 1 AND status = 'belum_dibayar' LIMIT 1");
     $stmt->execute(['id' => $billId]);
     if ($stmt->fetch()) {
-        $_SESSION['selected_bill_id'] = $billId;
+        set_state('selected_bill_id', $billId);
         redirect_to('ringkasan.php');
     }
     redirect_to('pilih.php');

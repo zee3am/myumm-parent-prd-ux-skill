@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
-$billId = (int) ($_SESSION['selected_bill_id'] ?? 0);
+$billId = (int) get_state('selected_bill_id', 0);
 if ($billId <= 0) {
     redirect_to('pilih.php');
 }

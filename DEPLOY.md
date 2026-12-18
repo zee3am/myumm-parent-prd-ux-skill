@@ -1,30 +1,37 @@
-# Panduan Deploy — myUMM Parent (PHP 8 + MySQL)
-
-> **Catatan:** GitHub Pages hanya melayani file statis dan **tidak dapat menjalankan PHP/MySQL**. Gunakan hosting PHP gratis (seperti InfinityFree, 000webhost/Hostinger, ByetHost) atau layanan berbasis Docker (Render, Railway, Fly.io).
+# Panduan Deploy — Vercel + Supabase (Direkomendasikan) & Alternatif PHP Hosting
 
 ---
 
-## Opsi 1: Hosting PHP Gratis (cPanel / hPanel / FTP)
+## Opsi 1: Vercel (PHP Serverless) + Supabase (PostgreSQL)
 
-1. **Buat Database MySQL di Panel Hosting:**
-   - Buka menu **MySQL Databases** di cPanel/hPanel.
-   - Buat database baru, buat user database, lalu hubungkan user tersebut ke database dengan hak akses penuh (`ALL PRIVILEGES`).
-   - Catat `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASS`.
-2. **Impor Skema & Data Contoh:**
-   - Buka **phpMyAdmin**, pilih database yang baru dibuat.
-   - Masuk ke tab **Import**, unggah `database/schema.sql`, lalu unggah `database/seed.sql`.
-3. **Unggah File Proyek:**
-   - Unggah seluruh isi folder repo (kecuali `.git/` dan `screenshots/`) ke folder `public_html/` (atau `htdocs/`) via File Manager atau FTP.
-4. **Buat `config.php` di Server:**
-   - Salin `config.sample.php` menjadi `config.php` langsung di server, lalu isi nilai `db_host`, `db_name`, `db_user`, dan `db_pass` sesuai langkah 1.
-5. **Uji Online:**
-   - Buka `https://<domain-anda>/index.php` dan `https://<domain-anda>/wireframe.php`.
+> **Catatan:** Aplikasi sudah mendukung driver PostgreSQL (`pdo_pgsql` via `DATABASE_URL`) serta state berbasis cookie bertanda tangan HMAC (`myumm_state`) agar berjalan di arsitektur serverless Vercel.
+
+### Langkah 1: Siapkan Database di Supabase
+1. Buat project baru di [supabase.com](https://supabase.com) (gratis).
+2. Buka menu **SQL Editor** di dashboard Supabase.
+3. Jalankan isi file `database/schema.postgres.sql`, lalu jalankan isi file `database/seed.postgres.sql`.
+4. Buka **Project Settings → Database** (atau tombol **Connect**), pilih tab **URI** (disarankan **Session pooler** untuk IPv4 compatibility di Vercel), lalu salin Connection String PostgreSQL Anda (`postgresql://postgres.<ref>:<password>@...`).
+
+### Langkah 2: Deploy ke Vercel
+1. Buka [vercel.com](https://vercel.com), klik **Add New → Project**, lalu impor repositori GitHub ini.
+2. Pada bagian **Environment Variables**, tambahkan:
+   - `DATABASE_URL` = *(tempel Connection String Supabase dari Langkah 1)*
+   - `APP_SECRET` = *(string acak panjang untuk tanda tangan cookie state, mis. 32+ karakter)*
+3. Klik **Deploy**. `vercel.json` akan otomatis menggunakan runtime `vercel-php@0.7.3`.
+4. Setelah selesai, buka URL Vercel Anda (`/index.php` dan `/wireframe.php`).
 
 ---
 
-## Opsi 2: Layanan Berbasis Docker (Railway / Render / VPS)
+## Opsi 2: Hosting PHP + MySQL Gratis (cPanel / hPanel / FTP)
 
-1. Pastikan layanan mendukung `Dockerfile` dan MySQL add-on (atau `docker-compose.yml`).
-2. Set environment variable: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`.
-3. Jalankan `database/schema.sql` dan `database/seed.sql` pada database target.
-4. Deploy container dari `Dockerfile` (`php:8.2-apache`).
+1. Buat database MySQL di cPanel/hPanel, lalu impor `database/schema.sql` dan `database/seed.sql` lewat phpMyAdmin.
+2. Unggah seluruh file repo ke `public_html/` (kecuali `.git/` dan `screenshots/`).
+3. Salin `config.sample.php` menjadi `config.php` di server dan isi kredensial MySQL Anda.
+
+---
+
+## Opsi 3: Docker Compose (Lokal / VPS)
+
+```bash
+docker compose up --build
+```

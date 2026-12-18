@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
-$billId = (int) ($_SESSION['last_error_bill_id'] ?? $_SESSION['selected_bill_id'] ?? 1);
+$billId = (int) (get_state('last_error_bill_id') ?? get_state('selected_bill_id') ?? 1);
 
 $stmt = $pdo->prepare('SELECT * FROM bills WHERE id = :id AND student_id = 1 LIMIT 1');
 $stmt->execute(['id' => $billId]);

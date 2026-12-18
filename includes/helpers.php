@@ -1,8 +1,67 @@
 <?php
 declare(strict_types=1);
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+function state_secret(): string
+{
+    return getenv('APP_SECRET') ?: 'myumm-parent-simulasi-tugas-kuliah-secret';
+}
+
+function load_app_state(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    $raw = $_COOKIE['myumm_state'] ?? '';
+    if ($raw !== '' && str_contains($raw, '.')) {
+        [$payloadB64, $sig] = explode('.', $raw, 2);
+        $expected = hash_hmac('sha256', $payloadB64, state_secret());
+        if (hash_equals($expected, $sig)) {
+            $decoded = json_decode(base64_decode($payloadB64), true);
+            if (is_array($decoded)) {
+                $cache = $decoded;
+                return $cache;
+            }
+        }
+    }
+
+    $cache = [];
+    return $cache;
+}
+
+function save_app_state(array $state): void
+{
+    $payloadB64 = base64_encode(json_encode($state, JSON_UNESCAPED_UNICODE));
+    $sig = hash_hmac('sha256', $payloadB64, state_secret());
+    $cookieVal = $payloadB64 . '.' . $sig;
+    $_COOKIE['myumm_state'] = $cookieVal;
+    setcookie('myumm_state', $cookieVal, [
+        'expires'  => time() + 86400,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+function get_state(string $key, mixed $default = null): mixed
+{
+    $state = load_app_state();
+    return $state[$key] ?? $default;
+}
+
+function set_state(string $key, mixed $value): void
+{
+    $state = load_app_state();
+    $state[$key] = $value;
+    save_app_state($state);
+}
+
+function clear_flow_state(): void
+{
+    $csrf = get_state('csrf_token');
+    $next = $csrf ? ['csrf_token' => $csrf] : [];
+    save_app_state($next);
 }
 
 function e(string $value): string
@@ -39,16 +98,18 @@ function status_label(string $status): string
 
 function csrf_token(): string
 {
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $token = get_state('csrf_token', '');
+    if ($token === '') {
+        $token = bin2hex(random_bytes(32));
+        set_state('csrf_token', $token);
     }
-    return $_SESSION['csrf_token'];
+    return $token;
 }
 
 function verify_csrf(?string $token): void
 {
-    $sessionToken = $_SESSION['csrf_token'] ?? '';
-    if (!$token || !$sessionToken || !hash_equals($sessionToken, $token)) {
+    $sessionToken = (string) get_state('csrf_token', '');
+    if (!$token || $sessionToken === '' || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
         exit('Permintaan tidak valid (token keamanan tidak cocok).');
     }
@@ -86,5 +147,5 @@ function reset_demo_state(PDO $pdo): void
         $pdo->rollBack();
         throw $e;
     }
-    unset($_SESSION['selected_bill_id'], $_SESSION['last_payment_id'], $_SESSION['last_error_bill_id']);
+    clear_flow_state();
 }

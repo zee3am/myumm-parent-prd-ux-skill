@@ -6,18 +6,18 @@ require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
-$paymentId = (int) ($_SESSION['last_payment_id'] ?? 0);
+$paymentId = (int) get_state('last_payment_id', 0);
 if ($paymentId <= 0) {
     redirect_to('index.php');
 }
 
 $stmt = $pdo->prepare(
-    'SELECT p.ref_code, p.paid_at, b.jenis, b.semester, b.nominal, b.status, s.nama AS student_name
+    "SELECT p.ref_code, p.paid_at, b.jenis, b.semester, b.nominal, b.status, s.nama AS student_name
      FROM payments p
      JOIN bills b ON b.id = p.bill_id
      JOIN students s ON s.id = b.student_id
-     WHERE p.id = :pid AND p.status = "sukses"
-     LIMIT 1'
+     WHERE p.id = :pid AND p.status = 'sukses'
+     LIMIT 1"
 );
 $stmt->execute(['pid' => $paymentId]);
 $receipt = $stmt->fetch();
