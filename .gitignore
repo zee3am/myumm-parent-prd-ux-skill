@@ -1,0 +1,14 @@
+# Konfigurasi lokal (berisi kredensial DB)
+config.php
+.env
+.env.*
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+vendor/
+node_modules/

@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8082:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: myumm_parent_ux
+      DB_USER: appuser
+      DB_PASS: apppass
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: myumm_parent_ux
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

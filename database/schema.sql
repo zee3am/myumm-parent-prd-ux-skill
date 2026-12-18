@@ -1,0 +1,48 @@
+-- Skema database prototype myUMM Parent (Data Contoh / Simulasi)
+
+CREATE TABLE IF NOT EXISTS guardians (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(120) NOT NULL,
+  no_hp VARCHAR(30) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  guardian_id INT NOT NULL,
+  nim VARCHAR(30) NOT NULL,
+  nama VARCHAR(120) NOT NULL,
+  prodi VARCHAR(120) NOT NULL,
+  semester_aktif VARCHAR(80) NOT NULL,
+  CONSTRAINT fk_students_guardian FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS bills (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  jenis VARCHAR(150) NOT NULL,
+  semester VARCHAR(80) NOT NULL,
+  nominal INT NOT NULL,
+  status ENUM('belum_dibayar', 'lunas') NOT NULL DEFAULT 'belum_dibayar',
+  due_date DATE NOT NULL,
+  is_primary TINYINT(1) NOT NULL DEFAULT 0,
+  CONSTRAINT fk_bills_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bill_id INT NOT NULL,
+  status ENUM('sukses', 'gagal') NOT NULL,
+  ref_code VARCHAR(50) NOT NULL,
+  paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_payments_bill FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  guardian_id INT NOT NULL,
+  bill_id INT NOT NULL,
+  pesan VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_notifications_guardian FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notifications_bill FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
