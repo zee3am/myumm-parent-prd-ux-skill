@@ -6,11 +6,12 @@ function state_secret(): string
     return getenv('APP_SECRET') ?: 'myumm-parent-simulasi-tugas-kuliah-secret';
 }
 
+$GLOBALS['_myumm_state_cache'] = null;
+
 function load_app_state(): array
 {
-    static $cache = null;
-    if ($cache !== null) {
-        return $cache;
+    if ($GLOBALS['_myumm_state_cache'] !== null) {
+        return $GLOBALS['_myumm_state_cache'];
     }
 
     $raw = $_COOKIE['myumm_state'] ?? '';
@@ -20,28 +21,31 @@ function load_app_state(): array
         if (hash_equals($expected, $sig)) {
             $decoded = json_decode(base64_decode($payloadB64), true);
             if (is_array($decoded)) {
-                $cache = $decoded;
-                return $cache;
+                $GLOBALS['_myumm_state_cache'] = $decoded;
+                return $GLOBALS['_myumm_state_cache'];
             }
         }
     }
 
-    $cache = [];
-    return $cache;
+    $GLOBALS['_myumm_state_cache'] = [];
+    return $GLOBALS['_myumm_state_cache'];
 }
 
 function save_app_state(array $state): void
 {
+    $GLOBALS['_myumm_state_cache'] = $state;
     $payloadB64 = base64_encode(json_encode($state, JSON_UNESCAPED_UNICODE));
     $sig = hash_hmac('sha256', $payloadB64, state_secret());
     $cookieVal = $payloadB64 . '.' . $sig;
     $_COOKIE['myumm_state'] = $cookieVal;
-    setcookie('myumm_state', $cookieVal, [
-        'expires'  => time() + 86400,
-        'path'     => '/',
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
+    if (!headers_sent()) {
+        setcookie('myumm_state', $cookieVal, [
+            'expires'  => time() + 86400,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
 }
 
 function get_state(string $key, mixed $default = null): mixed
