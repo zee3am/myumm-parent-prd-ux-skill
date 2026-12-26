@@ -29,13 +29,17 @@ render_phone_start('Pembayaran Gagal', 'bayar.php', 'Kembali ke Bayar');
   </div>
 
   <p class="guidance-text">
-    Koneksi simulasi terputus saat memproses pembayaran. Status tagihan
-    <strong><?= e($bill['jenis']) ?></strong> (<?= e(format_rupiah((int) $bill['nominal'])) ?>)
-    tidak berubah dan tetap belum dibayar.
+    Koneksi simulasi terputus saat memproses pembayaran untuk
+    <strong><?= e($bill['jenis']) ?></strong> (<?= e(format_rupiah((int) $bill['nominal'])) ?>).
   </p>
+
+  <div class="error-reassurance">
+    Dana Anda aman dan tidak terpotong. Status tagihan tetap Belum dibayar.
+  </div>
 </section>
 
 <a href="bayar.php" class="btn-primary">Coba Lagi</a>
+<a href="index.php" class="btn-link">Kembali ke Keuangan</a>
 <?php
 render_phone_end();
 render_desktop_stage_end();

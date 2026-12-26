@@ -19,6 +19,7 @@ $isEmptyMode = isset($_GET['empty']) && $_GET['empty'] === '1';
 $primaryBill = null;
 $otherUnpaidCount = 0;
 $hasAnyUnpaid = false;
+$paidBills = [];
 
 foreach ($bills as $b) {
     if ((int) $b['is_primary'] === 1 && $primaryBill === null) {
@@ -26,6 +27,8 @@ foreach ($bills as $b) {
     }
     if ($b['status'] === 'belum_dibayar') {
         $hasAnyUnpaid = true;
+    } else {
+        $paidBills[] = $b;
     }
 }
 if ($primaryBill === null && count($bills) > 0) {
@@ -91,7 +94,7 @@ if ($isEmptyMode) {
 
     <p class="guidance-text">
       <?= $primaryBill['status'] === 'belum_dibayar'
-          ? 'Berikut ringkasan tagihan semester berjalan anak Anda.'
+          ? 'Periksa tagihan semester berjalan anak Anda di bawah ini, lalu tekan Bayar Tagihan.'
           : 'Tagihan utama semester berjalan sudah lunas.' ?>
     </p>
 
@@ -134,6 +137,22 @@ if ($isEmptyMode) {
         </form>
       <?php endif; ?>
     </section>
+
+    <?php if (count($paidBills) > 0): ?>
+      <h2 class="section-heading">Riwayat Pembayaran</h2>
+      <?php foreach ($paidBills as $pb): ?>
+        <section class="card card--muted" aria-label="Riwayat <?= e($pb['jenis']) ?>">
+          <div class="card-header-row">
+            <div>
+              <p class="card-kicker"><?= e($pb['semester']) ?></p>
+              <h3 class="card-title card-title--sm"><?= e($pb['jenis']) ?></h3>
+            </div>
+            <?php render_status_badge($pb['status']); ?>
+          </div>
+          <p class="card-amount card-amount--sm"><?= e(format_rupiah((int) $pb['nominal'])) ?></p>
+        </section>
+      <?php endforeach; ?>
+    <?php endif; ?>
 
     <div class="sim-trigger-row">
       <a href="index.php?empty=1" class="btn-sim-trigger">Simulasi Kosong</a>

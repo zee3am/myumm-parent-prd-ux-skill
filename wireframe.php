@@ -36,7 +36,7 @@ render_page_start('Wireframe 7 Layar', true);
             <div class="info-row"><span class="info-label">Semester Aktif</span><span class="info-value"><?= e($student['semester_aktif']) ?></span></div>
           </div>
         </section>
-        <p class="guidance-text">Berikut ringkasan tagihan semester berjalan anak Anda.</p>
+        <p class="guidance-text">Periksa tagihan semester berjalan anak Anda di bawah ini, lalu tekan Bayar Tagihan.</p>
         <section class="card card--highlighted">
           <div class="card-header-row">
             <div><p class="card-kicker"><?= e($primaryBill['semester']) ?></p><h2 class="card-title"><?= e($primaryBill['jenis']) ?></h2></div>
@@ -49,6 +49,14 @@ render_page_start('Wireframe 7 Layar', true);
             <div class="info-row"><span class="info-label">Tagihan Lainnya</span><span class="info-value">1 belum dibayar</span></div>
           </div>
           <span class="btn-primary">Bayar Tagihan</span>
+        </section>
+        <h2 class="section-heading">Riwayat Pembayaran</h2>
+        <section class="card card--muted">
+          <div class="card-header-row">
+            <div><p class="card-kicker">Semester Genap 2025/2026</p><h3 class="card-title card-title--sm">SPP / UKT Semester Genap</h3></div>
+            <?php render_status_badge('lunas'); ?>
+          </div>
+          <p class="card-amount card-amount--sm">Rp 4.500.000</p>
         </section>
         <div class="sim-trigger-row"><span class="btn-sim-trigger">Simulasi Kosong</span></div>
       <?php render_phone_end(); ?>
@@ -166,10 +174,14 @@ render_page_start('Wireframe 7 Layar', true);
             <?php render_status_badge('gagal'); ?>
           </div>
           <p class="guidance-text">
-            Koneksi simulasi terputus saat memproses pembayaran. Status tagihan <strong><?= e($primaryBill['jenis']) ?></strong> (<?= e(format_rupiah((int) $primaryBill['nominal'])) ?>) tidak berubah dan tetap belum dibayar.
+            Koneksi simulasi terputus saat memproses pembayaran untuk <strong><?= e($primaryBill['jenis']) ?></strong> (<?= e(format_rupiah((int) $primaryBill['nominal'])) ?>).
           </p>
+          <div class="error-reassurance">
+            Dana Anda aman dan tidak terpotong. Status tagihan tetap Belum dibayar.
+          </div>
         </section>
         <span class="btn-primary">Coba Lagi</span>
+        <span class="btn-link">Kembali ke Keuangan</span>
       <?php render_phone_end(); ?>
     </div>
 
